@@ -241,7 +241,7 @@ if len(pure) >= 2 and mixed is not None:
                f"Ampel, aber kürzer als im gemischten Gleichgewicht. Der Erstzug löst die Koordination (Summe der Wartezeiten {de(c1 + c2, 1)} min statt {de(sum(chart['Gemischtes Nash']), 1)} im gemischten Gleichgewicht) und verteilt den Gewinn ungleich; "
                "die Ampel aus der Vorgänger-Demo verteilt ihn gleich.")
 else:
-    st.caption("Ab δ ≥ 2 ist Tor A für beide die bessere Wahl, egal was der andere tut: der Erstzug ändert nichts.")
+    st.caption("Ab δ > 2 ist Tor A für beide die bessere Wahl, egal was der andere tut: der Erstzug ändert nichts (bei δ = 2 ist Tor A gegen einen Lkw auf A nur gleich gut).")
 
 st.markdown("---")
 
@@ -289,6 +289,6 @@ Implementiert in `sk_stackelberg.py` (Zuordnungen, Folger-Gleichgewichte, Festle
 st.markdown("---")
 st.caption(
     "Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – "
-    "Operations Research und Machine Learning. Interesse an einer maßgeschneiderten Lösung für "
-    "Ihr Unternehmen? [Kontakt aufnehmen](https://sebastianhanisch.net/kontakt.html)"
+    "Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). "
+    "Mehr zur Reihe: [Spieltheorie: von Nash bis Myerson-Satterthwaite](https://sebastianhanisch.net/konzepte-spieltheorie.html)."
 )

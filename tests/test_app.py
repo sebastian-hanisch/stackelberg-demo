@@ -96,7 +96,7 @@ def test_mini_game_shows_the_first_move_and_the_dominant_case():
     assert not any("{" in c.value and "de(" in c.value for c in at.caption)               # keine unaufgelösten f-String-Ausdrücke
     at = _run(delta_slider=3.0)
     _ok(at)
-    assert any("Ab δ ≥ 2" in c.value for c in at.caption)
+    assert any("Ab δ > 2" in c.value for c in at.caption)
 
 
 def test_first_mover_experiment_runs_on_demand(monkeypatch):
