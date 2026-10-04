@@ -237,8 +237,8 @@ if len(pure) >= 2:
     chart["Abwechselnde Ampel"] = B.expected_costs(K1, K2, sigma)
 st.plotly_chart(build_bimatrix(chart), width="stretch", key="bimatrix_chart")
 if len(pure) >= 2 and mixed is not None:
-    st.caption(f"Zwei Lkw, die sich aus dem Weg gehen wollen: der Anführer nimmt sich das bessere der beiden reinen Gleichgewichte und zwingt den Folger ins schlechtere - der Folger wartet länger als in der abwechselnden "
-               f"Ampel, aber kürzer als im gemischten Gleichgewicht. Der Erstzug löst die Koordination (Summe der Wartezeiten {de(c1 + c2, 1)} min statt {de(sum(chart['Gemischtes Nash']), 1)} im gemischten Gleichgewicht) und verteilt den Gewinn ungleich; "
+    st.caption(f"Zwei Lkw, die sich aus dem Weg gehen wollen: der Anführer nimmt sich das bessere der beiden reinen Gleichgewichte und zwingt den Folger ins schlechtere - der Folger wartet bei δ > 0 länger als in der abwechselnden "
+               f"Ampel (bei δ = 0 gleich lang), aber kürzer als im gemischten Gleichgewicht. Der Erstzug löst die Koordination (Summe der Wartezeiten {de(c1 + c2, 1)} min statt {de(sum(chart['Gemischtes Nash']), 1)} im gemischten Gleichgewicht) und verteilt den Gewinn ungleich; "
                "die Ampel aus der Vorgänger-Demo verteilt ihn gleich.")
 else:
     st.caption("Ab δ > 2 ist Tor A für beide die bessere Wahl, egal was der andere tut: der Erstzug ändert nichts (bei δ = 2 ist Tor A gegen einen Lkw auf A nur gleich gut).")
