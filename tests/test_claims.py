@@ -73,7 +73,7 @@ def test_first_mover_experiment_numbers():
     assert l1["mean_gain_vs_worst"] == pytest.approx(0.144, abs=0.006) and l1["share_pes_worse_than_best"] == pytest.approx(0.59, abs=0.05) and l1["mean_pes_loss_vs_best"] == pytest.approx(0.060, abs=0.006)
     assert s4["share_gain_vs_best"] == pytest.approx(0.34, abs=0.05) and s4["mean_gain_vs_best"] == pytest.approx(0.0118, abs=0.003) and l4["share_gain_vs_best"] == pytest.approx(0.06, abs=0.04)
     assert s1["share_pes_worse_than_best"] == pytest.approx(0.84, abs=0.05)
-    assert l1["social_stack"] == pytest.approx(1.0454, abs=0.003) and l1["social_nash_best"] == pytest.approx(1.0208, abs=0.002) and l1["social_nash_worst"] == pytest.approx(1.0568, abs=0.002)
+    assert l1["social_stack"] == pytest.approx(1.0404, abs=0.003) and l1["social_nash_best"] == pytest.approx(1.0208, abs=0.002) and l1["social_nash_worst"] == pytest.approx(1.0568, abs=0.002)
     assert l1["social_nash_best"] < l1["social_stack"] < l1["social_nash_worst"] + 0.01
 
 

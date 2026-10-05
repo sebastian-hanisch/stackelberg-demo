@@ -60,13 +60,19 @@ def leaders_by_rule(inst, k, rule):
 def solve(st, leaders, objective="own", selection="optimistic"):
     """Stackelberg-Ergebnis: Für jede Festlegung der Anführer die Folger-Gleichgewichte; der Anführer wählt die Festlegung mit dem besten Ergebnis bei angenommener Auswahlregel.
     Rückgabe: dict mit 'state' (Index der resultierenden Zuordnung), 'leader_cost', 'social', 'commitments' (je Festlegung: Ziel bei Auswahlregel und Index der gewählten Zuordnung) oder None,
-    falls es kein Folger-Gleichgewicht gibt (kommt im Torwahl-Spiel nicht vor: Potenzialspiel)."""
+    falls es kein Folger-Gleichgewicht gibt (kommt im Torwahl-Spiel nicht vor: Potenzialspiel).
+    Bei Gleichstand im Ziel (Folger-Gleichgewichte oder Festlegungen mit demselben Zielwert) gilt ein zweites Kriterium statt der Zustandsnummer: optimistisch die kleinere, pessimistisch die größere
+    andere Größe (eigennütziges Ziel: Summe aller Wartezeiten; Gemeinwohl-Ziel: Wartezeit der Anführer)."""
     leaders = list(leaders)
     followers = [i for i in range(st.inst.n) if i not in leaders]
     mask = st.is_ne_for(followers)
     goal = st.own[:, leaders].sum(axis=1) if (objective == "own" and leaders) else st.social
     if objective not in ("own", "social") or selection not in ("optimistic", "pessimistic"):
         raise ValueError((objective, selection))
+    # Gleichstände im Ziel sind häufig (z. B. gleiche Last am Tor der Anführer, aber andere Verteilung der Folger auf die übrigen Tore). Sie dürfen nicht von der Zustandsnummer abhängen:
+    # zweites Kriterium ist die jeweils andere Größe (eigennützig: Summe aller Wartezeiten, Gemeinwohl: Wartezeit der Anführer), optimistisch die kleinere, pessimistisch die größere.
+    other = st.social if (objective == "own" and leaders) else (st.own[:, leaders].sum(axis=1) if leaders else st.social)
+    sign = 1.0 if selection == "optimistic" else -1.0
     key = np.zeros(st.N, dtype=np.int64)
     for pos, l in enumerate(leaders):
         key += st.A[:, l] * (st.inst.m ** pos)
@@ -76,11 +82,14 @@ def solve(st, leaders, objective="own", selection="optimistic"):
     for k in np.unique(key[idx_all]):
         cand = idx_all[key[idx_all] == k]
         vals = goal[cand]
-        pick = cand[np.argmin(vals)] if selection == "optimistic" else cand[np.argmax(vals)]
+        v = vals.min() if selection == "optimistic" else vals.max()
+        tied = cand[np.abs(vals - v) <= C.EPS]
+        pick = tied[np.argmin(sign * other[tied])]
         commitments[int(k)] = (float(goal[pick]), int(pick))
     if not commitments:
         return None
-    best_key = min(commitments, key=lambda k: commitments[k][0])
+    best_goal = min(v for v, _ in commitments.values())
+    best_key = min((k for k, (v, _) in commitments.items() if v <= best_goal + C.EPS), key=lambda k: (sign * other[commitments[k][1]], k))
     state = commitments[best_key][1]
     return {"state": state, "leader_cost": float(st.own[state, leaders].sum()) if leaders else 0.0, "social": float(st.social[state]), "goal": commitments[best_key][0],
             "commitments": commitments, "n_keys": n_keys}

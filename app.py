@@ -181,7 +181,7 @@ if st.session_state.get("first_on"):
         f"seiner Wartezeit: der Erstzug ist eine Versicherung gegen das schlechte Gleichgewicht, kein Bonus über das gute hinaus. Erst mehrere Anführer können mehr: vier kleinste Lkw gewinnen in {pct(s4['share_gain_vs_best'])} der Instanzen "
         f"(im Mittel {pct(s4['mean_gain_vs_best'], 1)}), vier größte in {pct(l4['share_gain_vs_best'])}. Wählen die Folger das für die Anführer schlechteste Gleichgewicht, ist die Festlegung beim größten Einzel-Anführer in "
         f"{pct(l1['share_pes_worse_than_best'])} der Instanzen schlechter als das beste Nash-Gleichgewicht (im Mittel {pct(l1['mean_pes_loss_vs_best'], 1)} mehr). Für die Gesamtheit liegt die Summe der Wartezeiten mit dem größten Anführer bei "
-        f"{de(l1['social_stack'], 3)} mal Optimum - zwischen bestem ({de(l1['social_nash_best'], 3)}) und schlechtestem ({de(l1['social_nash_worst'], 3)}) Nash-Gleichgewicht."
+        f"{de(l1['social_stack'], 3)} mal Optimum (bei gleich guten Gleichgewichten für die Anführer zählt das für alle bessere, das ist also die untere Grenze) - zwischen bestem ({de(l1['social_nash_best'], 3)}) und schlechtestem ({de(l1['social_nash_worst'], 3)}) Nash-Gleichgewicht."
     )
 
 st.markdown("---")
