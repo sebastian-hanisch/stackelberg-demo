@@ -9,6 +9,7 @@ import pytest
 import sk_bimatrix as B
 import sk_constants as C
 import sk_evaluation as E
+import sk_stackelberg as S
 
 
 def _preset(name):
@@ -91,8 +92,9 @@ def test_control_experiment_numbers():
     lg, sm, ix = out["largest"], out["smallest"], out["index"]
     assert lg["optimistic"][0] == pytest.approx(1.0202, abs=0.002) and lg["pessimistic"][0] == pytest.approx(1.0626, abs=0.003)
     assert lg["share"][3] == pytest.approx(0.547, abs=0.01) and lg["optimistic"][3] == pytest.approx(1.0036, abs=0.002) and lg["pessimistic"][3] == pytest.approx(1.0088, abs=0.003)
-    k_opt = next(k for k, v in zip(lg["k"], lg["optimistic"]) if v <= 1.0005)
-    assert k_opt == 5 and lg["share"][5] == pytest.approx(0.769, abs=0.01)
+    assert lg["share"][5] == pytest.approx(0.769, abs=0.01) and lg["share"][6] == pytest.approx(0.850, abs=0.01)
+    assert lg["optimistic"][5] == pytest.approx(1.00008, abs=0.00002) and lg["pessimistic"][5] == pytest.approx(1.00038, abs=0.0001)
+    assert next(k for k, v in zip(lg["k"], lg["pessimistic"]) if v <= 1 + 1e-9) == 6          # in allen 30 Instanzen erst ab 6 Lkw
     assert sm["share"][3] == pytest.approx(0.231, abs=0.01) and sm["optimistic"][3] == pytest.approx(1.0141, abs=0.003) and sm["pessimistic"][3] == pytest.approx(1.0474, abs=0.004)
     assert ix["optimistic"][3] == pytest.approx(1.0093, abs=0.003)
     assert lg["optimistic"][3] < ix["optimistic"][3] < sm["optimistic"][3] and lg["pessimistic"][3] < ix["pessimistic"][3] < sm["pessimistic"][3]
@@ -116,3 +118,23 @@ def test_mini_game_numbers_at_the_default_delta():
     sigma = np.zeros((2, 2))
     sigma[0, 1] = sigma[1, 0] = 0.5
     assert B.expected_costs(K1, K2, sigma) == pytest.approx((7.5, 7.5))
+
+
+def test_means_over_the_affected_instances_and_optimum_counts():
+    """README: Mittel nur über die betroffenen Instanzen und Zahl der Instanzen am Optimum (die Mittel des Experiments laufen über alle Instanzen)."""
+    gains, losses = [], []
+    for s in C.FIRST_SEEDS:
+        inst = E.instance(C.FIRST_N, C.FIRST_M, "mixed", s)
+        states = S.States(inst)
+        nash = states.is_ne_for(range(C.FIRST_N))
+        for k, rule, out, selection, sign in ((4, "smallest", gains, "optimistic", 1.0), (1, "largest", losses, "pessimistic", -1.0)):
+            lead = S.leaders_by_rule(inst, k, rule)
+            best = states.own[:, lead].sum(axis=1)[nash].min()
+            diff = sign * (best - S.solve(states, lead, "own", selection)["leader_cost"])
+            if diff > 1e-9:
+                out.append(diff / best)
+    assert len(gains) == 34 and np.mean(gains) == pytest.approx(0.0346, abs=0.0005)
+    assert len(losses) == 59 and np.mean(losses) == pytest.approx(0.1022, abs=0.0005)
+    curves = [E.control_curve(E.Settings(C.CONTROL_N, C.CONTROL_M, "mixed", s, "largest")) for s in C.CONTROL_SEEDS]
+    for k, count in ((5, 28), (6, 30)):
+        assert all(sum(c[k][sel] <= 1 + 1e-9 for c in curves) == count for sel in ("optimistic", "pessimistic"))

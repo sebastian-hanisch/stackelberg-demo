@@ -179,8 +179,8 @@ if st.session_state.get("first_on"):
     st.warning(
         f"**Befund:** Ein einzelner Anführer verbessert sich gegenüber dem **besten** Nash-Gleichgewicht in {('keiner der ' + str(l1['n_inst']) + ' Instanzen') if l1['share_gain_vs_best'] == 0 else pct(l1['share_gain_vs_best']) + ' der Instanzen'}. Gegenüber dem **schlechtesten** spart der größte Lkw im Mittel {pct(l1['mean_gain_vs_worst'], 1)} "
         f"seiner Wartezeit: der Erstzug ist eine Versicherung gegen das schlechte Gleichgewicht, kein Bonus über das gute hinaus. Erst mehrere Anführer können mehr: vier kleinste Lkw gewinnen in {pct(s4['share_gain_vs_best'])} der Instanzen "
-        f"(im Mittel {pct(s4['mean_gain_vs_best'], 1)}), vier größte in {pct(l4['share_gain_vs_best'])}. Wählen die Folger das für die Anführer schlechteste Gleichgewicht, ist die Festlegung beim größten Einzel-Anführer in "
-        f"{pct(l1['share_pes_worse_than_best'])} der Instanzen schlechter als das beste Nash-Gleichgewicht (im Mittel {pct(l1['mean_pes_loss_vs_best'], 1)} mehr). Für die Gesamtheit liegt die Summe der Wartezeiten mit dem größten Anführer bei "
+        f"(im Mittel über alle {s4['n_inst']} Instanzen {pct(s4['mean_gain_vs_best'], 1)}), vier größte in {pct(l4['share_gain_vs_best'])}. Wählen die Folger das für die Anführer schlechteste Gleichgewicht, ist die Festlegung beim größten Einzel-Anführer in "
+        f"{pct(l1['share_pes_worse_than_best'])} der Instanzen schlechter als das beste Nash-Gleichgewicht (im Mittel über alle {l1['n_inst']} Instanzen {pct(l1['mean_pes_loss_vs_best'], 1)} mehr). Für die Gesamtheit liegt die Summe der Wartezeiten mit dem größten Anführer bei "
         f"{de(l1['social_stack'], 3)} mal Optimum (bei gleich guten Gleichgewichten für die Anführer zählt das für alle bessere, das ist also die untere Grenze) - zwischen bestem ({de(l1['social_nash_best'], 3)}) und schlechtestem ({de(l1['social_nash_worst'], 3)}) Nash-Gleichgewicht."
     )
 
@@ -198,12 +198,12 @@ if st.session_state.get("control_on"):
         out_c = _control()
     st.plotly_chart(build_control_experiment(out_c), width="stretch", key="control_chart")
     lg = out_c["largest"]
-    k_opt = next(k for k, v in zip(lg["k"], lg["optimistic"]) if v <= 1.0005)
+    k_all = next(k for k, v in zip(lg["k"], lg["pessimistic"]) if v <= 1 + 1e-9)    # Mittel 1 heißt: in jeder Instanz das Optimum
     sm = out_c["smallest"]
     st.warning(
         f"**Befund:** Ohne Steuerung liegt die Summe der Wartezeiten im Mittel {pct(lg['optimistic'][0] - 1, 1)} (beste Folger-Wahl) bis {pct(lg['pessimistic'][0] - 1, 1)} (schlechteste) über dem Optimum. "
-        f"Steuert die Disposition die größten Lkw, sinkt das schnell: mit {pct(lg['share'][3])} der Last (3 Lkw) sind es {pct(lg['optimistic'][3] - 1, 1)} bis {pct(lg['pessimistic'][3] - 1, 1)}, und ab {k_opt} Lkw "
-        f"({pct(lg['share'][k_opt])} der Last) ist das Optimum im Mittel erreicht. Steuert sie stattdessen die kleinsten Lkw, hilft dieselbe Zahl kaum: mit 3 Lkw ({pct(sm['share'][3])} der Last) bleibt es bei "
+        f"Steuert die Disposition die größten Lkw, sinkt das schnell: mit {pct(lg['share'][3])} der Last (3 Lkw) sind es {pct(lg['optimistic'][3] - 1, 1)} bis {pct(lg['pessimistic'][3] - 1, 1)}, und ab {k_all} Lkw "
+        f"({pct(lg['share'][k_all])} der Last) ist das Optimum in allen {len(C.CONTROL_SEEDS)} Instanzen erreicht. Steuert sie stattdessen die kleinsten Lkw, hilft dieselbe Zahl kaum: mit 3 Lkw ({pct(sm['share'][3])} der Last) bleibt es bei "
         f"{pct(sm['optimistic'][3] - 1, 1)} bis {pct(sm['pessimistic'][3] - 1, 1)}. Es zählt also nicht nur die Zahl der Lkw, sondern welche: selbst mit {pct(sm['share'][6])} der Last (6 kleinste Lkw) bleibt es bei {pct(sm['optimistic'][6] - 1, 1)} bis {pct(sm['pessimistic'][6] - 1, 1)}, "
         f"während die größten Lkw mit {pct(lg['share'][3])} der Last {pct(lg['optimistic'][3] - 1, 1)} bis {pct(lg['pessimistic'][3] - 1, 1)} erreichen. Bei wenig Steuerung entscheidet außerdem die Auswahlregel der Folger "
         "über den Unterschied zwischen dem optimistischen und dem pessimistischen Ergebnis."
@@ -280,7 +280,9 @@ Ohne Anführer ($L = \emptyset$) ist das der Bereich der reinen Nash-Gleichgewic
 denn der Anführer kann sich auf seinen Teil dieses Gleichgewichts festlegen - die Folger können dann (unter mehreren Antworten) dazu passend antworten.
 
 **Stackelberg-Routing.** Steuert eine Disposition einen Lastanteil $\alpha$ und ist $\phi = SC$, wächst mit $\alpha$ die Menge der Zuordnungen, die sie erreichen kann; ab welchem Lastanteil das Optimum erreichbar ist, misst das
-Experiment (Roughgarden 2001 untersucht die Strategie "größte Latenz zuerst", Korilis/Lazar/Orda 1997 die Erreichbarkeit des Optimums durch Steuerung eines Teils des Verkehrs).
+Experiment. Die Anführermengen jeder Regel sind ineinander verschachtelt; bei pessimistischer Auswahl folgt daraus allein nicht, dass der Wert mit k nicht steigt. Roughgarden (*Stackelberg Scheduling Strategies*,
+Autorenfassung 2001) untersucht ein anderes Modell mit sehr vielen, sehr kleinen Aufträgen, darin u. a. die Strategie "größte Latenz zuerst"; nach seiner Darstellung leiten Korilis, Lazar und Orda (1997)
+Bedingungen dafür ab, dass es eine Führerstrategie gibt, die eine optimale Zuordnung herbeiführt.
 
 Implementiert in `sk_stackelberg.py` (Zuordnungen, Folger-Gleichgewichte, Festlegungen), `sk_bimatrix.py` (Mini-Spiel), `sk_evaluation.py` (Analyse, Experimente).
         """
