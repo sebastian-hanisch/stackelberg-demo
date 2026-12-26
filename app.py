@@ -47,6 +47,19 @@ Bisher wählten alle Lkw gleichzeitig. Ein **Anführer** legt sich stattdessen *
 und wie viel Last muss man steuern?
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wer-zuerst-waehlt-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Lkw wählen ein Tor und wollen kurz warten. Ein **Anführer** legt sich als Erster verbindlich fest. Die übrigen, die **Folger**, sehen das und verteilen sich dann so, dass keiner von ihnen allein durch einen Wechsel besser dasteht. Weil der Anführer diese Antwort voraussehen kann, sucht er sich die für ihn günstigste Festlegung aus.
+
+In den gemessenen Fällen kam ein einzelner Anführer damit nicht weiter als in der besten Lage, die auch ohne Reihenfolge stabil wäre. Ein Nachteil ist möglich, wenn die Folger unter mehreren Antworten die für ihn schlechteste treffen. Die Demo zeigt außerdem, wie viel Last eine Disposition lenken muss, damit alle zusammen wenig warten. Die Tore sind zufällig erzeugt, das Modell ist vereinfacht.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/wer-zuerst-waehlt-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Sechstes Stück der Linie \"Spieltheorie & Mechanism Design\" der \"Konzepte\"-Reihe, Nachfolger von **korreliert-demo**: dort lenkte ein Vermittler durch Empfehlungen, hier durch Festlegung. "
     "Die Bindung an den Erstzug und volle Information der Folger über ihn sind Modellannahmen."
@@ -267,6 +280,27 @@ st.caption(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wer-zuerst-waehlt-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind $n$ Lkw mit Größen $w_i$, $m$ Tore mit Wartezeiten, die mit der Last wachsen, eine Gruppe $L$ von Anführern und ein Ziel $\phi$. Gesucht ist die Festlegung $s_L$ der Anführer, die $\phi$ möglichst klein macht, wenn die Folger $F$ mit einem Gleichgewicht antworten.
+
+| Symbol | Bedeutung |
+|---|---|
+| $i$, $w_i$ | Lkw und seine Größe |
+| $g$, $a_g$, $b_g$ | Tor, seine Grundwartezeit und sein Zuschlag je Größeneinheit |
+| $c_i(s)$ | Wartezeit von Lkw $i$, wenn $s$ für jeden Lkw ein Tor festlegt |
+| $SC(s)$ | Summe der Wartezeiten aller Lkw |
+| $L$, $F$ | Anführer und Folger (die übrigen Lkw) |
+| $s_L$, $s_F$ | Tore der Anführer und der Folger |
+| $NE_F(s_L)$ | Gleichgewichte der Folger, nachdem die Anführer $s_L$ gewählt haben |
+| $\phi$ | Ziel der Anführer: eigene Wartezeiten oder $SC$ |
+| $\alpha$ | Lastanteil, den eine Disposition steuert |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/wer-zuerst-waehlt-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Spiel.** Lkw $i$ mit Größe $w_i$, Tore $g$ mit $a_g, b_g$: Wartezeit $c_i(s) = a_{s_i} + b_{s_i} \sum_{j: s_j = s_i} w_j$; Summe der Wartezeiten $SC(s) = \sum_i c_i(s)$.
